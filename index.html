@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retype → llms.txt Exporter | Zakaria Chahboun</title>
+  <meta name="description" content="Retype → llms.txt exporter: Turn all your Retype documentation into a single AI-ready smart file in one click! GitHub Action ready, Markdown & docs friendly.">
+  <meta name="keywords" content="Retype, llms.txt, documentation, Markdown, GitHub Action, AI, Zakaria Chahboun, developer tools, static site, docs generator, Retype docs, retype.com">
+  <meta name="author" content="Zakaria Chahboun">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html, body {
+      width:100%;
+      height:100%;
+      margin:0;
+      padding:0;
+      overflow-x:hidden;
+      font-family:'Inter', sans-serif;
+      background:#0a0a14;
+      color:#fff;
+    }
+
+    canvas {
+      display:block;
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      z-index:0;
+    }
+
+    .container {
+      position:relative;
+      z-index:2;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:2rem 1rem;
+    }
+
+    .hero {
+      text-align:center;
+      max-width:900px;
+      animation:fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity:0; transform:translateY(30px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+
+    .badge {
+      display:inline-block;
+      padding:0.5rem 1.2rem;
+      background:rgba(84,149,241,0.15);
+      border:1px solid rgba(84,149,241,0.3);
+      border-radius:50px;
+      font-size:0.85rem;
+      font-weight:600;
+      color:#5495f1;
+      margin-bottom:1.5rem;
+      text-transform:uppercase;
+      letter-spacing:1px;
+      animation:pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform:scale(1); }
+      50% { transform:scale(1.05); }
+    }
+
+    h1 {
+      font-size:clamp(2.5rem, 8vw, 5rem);
+      font-weight:800;
+      background:linear-gradient(135deg, #fff 0%, #5495f1 50%, #1e66f5 100%);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+      margin-bottom:1.5rem;
+      line-height:1.1;
+      letter-spacing:-0.02em;
+    }
+
+    .subtitle {
+      font-size:clamp(1.1rem, 3vw, 1.4rem);
+      color:rgba(255,255,255,0.8);
+      margin-bottom:3rem;
+      line-height:1.6;
+      max-width:700px;
+      margin-left:auto;
+      margin-right:auto;
+    }
+
+    .subtitle strong {
+      color:#5495f1;
+      font-weight:700;
+    }
+
+    .cta-container {
+      display:flex;
+      gap:1rem;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-bottom:3rem;
+    }
+
+    .button {
+      padding:1rem 2.5rem;
+      border-radius:12px;
+      font-weight:700;
+      font-size:1rem;
+      text-decoration:none;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display:inline-flex;
+      align-items:center;
+      gap:0.5rem;
+      cursor:pointer;
+      border:none;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .button::before {
+      content:'';
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:0;
+      height:0;
+      border-radius:50%;
+      background:rgba(255,255,255,0.2);
+      transform:translate(-50%, -50%);
+      transition:width 0.6s, height 0.6s;
+    }
+
+    .button:hover::before {
+      width:300px;
+      height:300px;
+    }
+
+    .button span {
+      position:relative;
+      z-index:1;
+    }
+
+    .button-primary {
+      background:linear-gradient(135deg, #5495f1 0%, #1e66f5 100%);
+      color:#fff;
+      box-shadow:0 10px 40px rgba(84,149,241,0.3);
+    }
+
+    .button-primary:hover {
+      transform:translateY(-2px);
+      box-shadow:0 15px 50px rgba(84,149,241,0.5);
+    }
+
+    .button-secondary {
+      background:rgba(255,255,255,0.05);
+      color:#fff;
+      border:2px solid rgba(255,255,255,0.1);
+      backdrop-filter:blur(10px);
+    }
+
+    .button-secondary:hover {
+      background:rgba(255,255,255,0.1);
+      border-color:rgba(255,255,255,0.2);
+      transform:translateY(-2px);
+    }
+
+    .features {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+      gap:1.5rem;
+      max-width:1000px;
+      width:100%;
+      animation:fadeInUp 1s ease-out 0.3s backwards;
+    }
+
+    .feature-card {
+      background:rgba(255,255,255,0.03);
+      backdrop-filter:blur(20px);
+      border:1px solid rgba(255,255,255,0.05);
+      border-radius:16px;
+      padding:2rem;
+      transition:all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      background:rgba(255,255,255,0.06);
+      border-color:rgba(84,149,241,0.3);
+      transform:translateY(-5px);
+    }
+
+    .feature-icon {
+      width:50px;
+      height:50px;
+      background:linear-gradient(135deg, rgba(84,149,241,0.2), rgba(30,102,245,0.2));
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.5rem;
+      margin-bottom:1rem;
+    }
+
+    .feature-title {
+      font-size:1.2rem;
+      font-weight:700;
+      margin-bottom:0.5rem;
+      color:#fff;
+    }
+
+    .feature-desc {
+      font-size:0.95rem;
+      color:rgba(255,255,255,0.6);
+      line-height:1.6;
+    }
+
+    @media (max-width: 768px) {
+      .features {
+        grid-template-columns:1fr;
+      }
+      
+      .cta-container {
+        flex-direction:column;
+        width:100%;
+        max-width:300px;
+      }
+      
+      .button {
+        width:100%;
+        justify-content:center;
+      }
+    }
+
+    .arrow {
+      display:inline-block;
+      transition:transform 0.3s ease;
+    }
+
+    .button:hover .arrow {
+      transform:translateX(5px);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="container">
+  <div class="hero">
+    <div class="badge">✨ AI-Ready Documentation</div>
+    <h1>Retype → llms.txt</h1>
+    <p class="subtitle">
+      Transform your entire Retype documentation into a <strong>single AI-optimized file</strong> instantly. 
+      Perfect for training, context building, and seamless GitHub Actions integration.
+    </p>
+    
+    <div class="cta-container">
+      <a class="button button-primary" href="https://github.com/zakaria-chahboun/retype_llms" target="_blank">
+        <span>View on GitHub</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="button button-secondary" href="https://github.com/zakaria-chahboun/retype_llms#readme" target="_blank">
+        <span>Documentation</span>
+      </a>
+    </div>
+
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">One-Click Export</div>
+        <div class="feature-desc">Convert all your Retype docs to llms.txt format with a single command or GitHub Action.</div>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">AI-Optimized</div>
+        <div class="feature-desc">Formatted specifically for large language models with perfect structure and context.</div>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <div class="feature-title">GitHub Actions Ready</div>
+        <div class="feature-desc">Automate your documentation pipeline with seamless CI/CD integration.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+
+let particles = [];
+let connectionLines = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initParticles();
+}
+
+class Particle {
+  constructor() {
+    this.reset();
+    this.targetX = Math.random() * canvas.width;
+    this.targetY = Math.random() * canvas.height;
+  }
+  
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 3 + 2;
+    this.baseSpeed = Math.random() * 0.3 + 0.1;
+    this.alpha = Math.random() * 0.5 + 0.3;
+    this.hue = Math.random() * 40 + 15;
+  }
+  
+  update() {
+    const dx = this.targetX - this.x;
+    const dy = this.targetY - this.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    if (dist > 1) {
+      this.x += (dx / dist) * this.baseSpeed;
+      this.y += (dy / dist) * this.baseSpeed;
+    } else {
+      this.targetX = Math.random() * canvas.width;
+      this.targetY = Math.random() * canvas.height;
+    }
+    
+    if (this.x < 0 || this.x > canvas.width) this.targetX = Math.random() * canvas.width;
+    if (this.y < 0 || this.y > canvas.height) this.targetY = Math.random() * canvas.height;
+  }
+  
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = `hsl(${210 + this.hue}, 85%, 60%)`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    
+    const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 3);
+    gradient.addColorStop(0, `hsla(${210 + this.hue}, 85%, 60%, 0.3)`);
+    gradient.addColorStop(1, `hsla(${210 + this.hue}, 85%, 60%, 0)`);
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function initParticles() {
+  particles = [];
+  const count = Math.min(150, Math.floor((canvas.width * canvas.height) / 8000));
+  for (let i = 0; i < count; i++) {
+    particles.push(new Particle());
+  }
+}
+
+function drawConnections() {
+  ctx.save();
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      
+      if (dist < 150) {
+        const alpha = (1 - dist / 150) * 0.15;
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#5495f1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function animate() {
+  ctx.fillStyle = 'rgba(10, 10, 20, 0.1)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  drawConnections();
+  
+  particles.forEach(p => {
+    p.update();
+    p.draw();
+  });
+  
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+animate();
+</script>
+
+</body>
+</html>
